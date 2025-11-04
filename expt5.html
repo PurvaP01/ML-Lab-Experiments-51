@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Experiment 5 - Support Vector Machine (SVM)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+  <header><h1>Experiment 5: Support Vector Machine (SVM)</h1></header>
+
+  <div class="card">
+    <h2>Aim</h2>
+    <p>Implement SVM for Iris dataset (2 features) and visualize decision regions.</p>
+
+    <h2>Theory (brief)</h2>
+    <p>See lab manual for theory; brief description included.</p>
+
+    <h2>Python Code</h2>
+    <p>The full executable Python script for this experiment is available at <code>code/expt5.py</code>. Run it locally (Python 3.8+, install required packages with <code>pip install -r requirements.txt</code>). The script saves graphs to <code>images/</code>.</p>
+    <pre># expt5.py - SVM classification and decision region (Iris 2 features)
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn import datasets
+from sklearn.svm import SVC
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, classification_report
+import os
+os.makedirs('images', exist_ok=True)
+
+iris = datasets.load_iris()
+X = iris.data[:, :2]
+y = iris.target
+X_train,X_test,y_train,y_test = train_test_split(X,y,test_size=0.2,random_state=42)
+model = SVC(kernel='linear',probability=True)
+model.fit(X_train,y_train)
+y_pred = model.predict(X_test)
+print("Accuracy:", accuracy_score(y_test,y_pred))
+print(classification_report(y_test,y_pred))
+
+# decision regions
+x_min, x_max = X[:,0].min()-1, X[:,0].max()+1
+y_min, y_max = X[:,1].min()-1, X[:,1].max()+1
+xx,yy = np.meshgrid(np.linspace(x_min,x_max,200), np.linspace(y_min,y_max,200))
+Z = model.predict(np.c_[xx.ravel(), yy.ravel()]).reshape(xx.shape)
+plt.figure(figsize=(6,4))
+plt.contourf(xx,yy,Z,alpha=0.3,cmap=plt.cm.coolwarm)
+plt.scatter(X[:,0],X[:,1],c=y,cmap=plt.cm.coolwarm,edgecolors='k')
+plt.xlabel('Sepal length'); plt.ylabel('Sepal width'); plt.title('SVM Decision Regions')
+plt.savefig('images/expt5_plot.png')
+print("Saved images/expt5_plot.png")
+</pre>
+
+    <h2>Output & Graph</h2>
+    <p>After running, open the generated images in <code>images/</code> and paste screenshots here if you want them visible on the page.</p>
+  </div>
+
+  <div class="footer"><p>Return to <a href="index.html">Home</a></p></div>
+</div>
+</body>
+</html>
